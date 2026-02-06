@@ -1,0 +1,39 @@
+# Updated docker-compose.yml to include migration command
+version: '3.8'
+
+services:
+  database:
+    image: postgres:latest
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: 123
+      POSTGRES_DB: Adisyon
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    networks:
+      - my_network
+    ports:
+      - "5432:5432"
+
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    environment:
+      ConnectionStrings__sqlConnection: "Host=database;Database=Adisyon;Username=postgres;Password=123;"
+    ports:
+      - "8080:8080"
+      - "8081:8081"
+    networks:
+      - my_network
+    depends_on:
+      - database
+
+networks:
+  my_network:
+    driver: bridge
+
+volumes:
+  postgres_data:
+    driver: local
+
